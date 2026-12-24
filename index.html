@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d9ddcf">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TK Math">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>TK Math</title>
+  <link rel="manifest" href="manifest.webmanifest?v=1">
+  <link rel="icon" href="icons/icon-192.png?v=1">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1">
+  <link rel="stylesheet" href="styles.css?v=10">
+  <script defer src="book.js?v=6"></script>
+  <script defer src="toys.js?v=1"></script>
+  <script defer src="things.js?v=3"></script>
+  <script defer src="rooms.js?v=3"></script>
+  <script defer src="small.js?v=1"></script>
+  <script defer src="wood.js?v=2"></script>
+  <script defer src="activities.js?v=7"></script>
+  <script defer src="chapter1.js?v=11"></script>
+  <script defer src="parts.js?v=1"></script>
+  <script defer src="chapter2.js?v=2"></script>
+  <script defer src="frames.js?v=1"></script>
+  <script defer src="coins.js?v=1"></script>
+  <script defer src="chapter3.js?v=1"></script>
+  <script defer src="chapter4.js?v=1"></script>
+  <script defer src="numbers.js?v=1"></script>
+  <script defer src="chapter5.js?v=1"></script>
+  <script defer src="stories.js?v=1"></script>
+  <script defer src="chapter6.js?v=1"></script>
+  <script defer src="chapter7.js?v=2"></script>
+  <script defer src="app.js?v=5"></script>
+</head>
+<body>
+  <div class="app" data-panel="open">
+    <main class="play" aria-label="Activity">
+      <canvas class="mat" aria-hidden="true"></canvas>
+      <div class="stage" id="stage"></div>
+    </main>
+
+    <aside class="panel" id="panel" aria-label="Script for the adult">
+      <header class="panel-head">
+        <button class="adult-button icon-button" id="menu-button" type="button" aria-label="Contents" aria-haspopup="dialog">
+          <span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <div class="where">
+          <p class="where-number" id="where-number"></p>
+          <h1 class="where-title" id="where-title"></h1>
+        </div>
+        <button class="adult-button icon-button sound" id="sound" type="button" aria-label="Wooden sounds" aria-pressed="false"
+          title="Turn on wooden sounds">
+          <span class="speaker" aria-hidden="true"></span>
+          <span class="sound-mark" aria-hidden="true"></span>
+        </button>
+        <button class="adult-button icon-button" id="collapse" type="button" aria-controls="panel" aria-expanded="true"
+          aria-label="Hide the script">
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+      </header>
+
+      <div class="panel-body" id="panel-body">
+        <p class="tags" id="tags"></p>
+        <p class="purpose" id="purpose"></p>
+        <ol class="steps" id="steps"></ol>
+        <div class="notes" id="notes"></div>
+      </div>
+
+      <footer class="panel-foot">
+        <div class="tools">
+        <div class="amounts" id="amounts" hidden>
+          <span class="amounts-label" id="amounts-label"></span>
+          <div class="amount-chips" id="amount-chips" role="radiogroup"></div>
+        </div>
+        <div class="round-controls" id="round-controls" hidden>
+          <button class="adult-button text-button" id="again" type="button">Again</button>
+          <button class="adult-button text-button" id="next-round" type="button" hidden>Next round</button>
+        </div>
+        </div>
+        <div class="step-controls">
+          <button class="adult-button text-button" id="step-back" type="button" aria-label="Previous step">‹ Step</button>
+          <button class="adult-button text-button primary" id="step-next" type="button">Next step</button>
+        </div>
+        <nav class="activity-nav" aria-label="Activities">
+          <button class="adult-button text-button quiet" id="activity-back" type="button"></button>
+          <button class="adult-button text-button quiet" id="activity-next" type="button"></button>
+        </nav>
+      </footer>
+    </aside>
+
+    <div class="menu" id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-title" hidden>
+      <div class="menu-sheet">
+        <header class="menu-head">
+          <h2 id="menu-title">Contents</h2>
+          <button class="adult-button text-button" id="menu-close" type="button">Close</button>
+        </header>
+        <div class="menu-list" id="menu-list"></div>
+        <footer class="menu-foot">
+          <button class="adult-button text-button quiet" id="reset" type="button">Reset all progress…</button>
+          <div class="reset-confirm" id="reset-confirm" hidden>
+            <p>Clear every check and start again at the first activity?</p>
+            <button class="adult-button text-button" id="reset-cancel" type="button">Keep progress</button>
+            <button class="adult-button text-button danger" id="reset-yes" type="button">Reset</button>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </div>
+  <p class="visually-hidden" id="status" role="status"></p>
+</body>
+</html>

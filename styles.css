@@ -1,0 +1,894 @@
+:root {
+  color-scheme: light;
+  --table: #d9ddcf;
+  --ink: #3f3a30;
+  --ink-soft: #6d6656;
+  --paper: #f7f0e3;
+  --paper-edge: #e3d6bf;
+  --sage: #5d7150;
+  --sage-soft: #e3e9d9;
+  --walnut: #6c4a31;
+  --gap: clamp(8px, 1.4vw, 16px);
+  --panel-open: clamp(300px, 31vw, 390px);
+  --panel-closed: 60px;
+  --ui: system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --read: "Iowan Old Style", Charter, Georgia, serif;
+  background: var(--table);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font: 400 16px/1.45 var(--ui);
+  background:
+    radial-gradient(ellipse at 19% 10%, #eef0e4, transparent 65%),
+    radial-gradient(ellipse at 89% 98%, #bec7b6, transparent 70%),
+    var(--table);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* --- Layout: the play area and the script panel side by side (landscape) or stacked (portrait) --- */
+
+.app {
+  --panel: var(--panel-open);
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  gap: var(--gap);
+  padding: var(--gap);
+  padding-top: max(var(--gap), env(safe-area-inset-top));
+  padding-right: max(var(--gap), env(safe-area-inset-right));
+  padding-bottom: max(var(--gap), env(safe-area-inset-bottom));
+  padding-left: max(var(--gap), env(safe-area-inset-left));
+}
+
+.app[data-panel="collapsed"] { --panel: var(--panel-closed); }
+
+@media (orientation: landscape) {
+  .app { grid-template-columns: minmax(0, 1fr) var(--panel); }
+}
+
+@media (orientation: portrait) {
+  .app {
+    --panel-open: clamp(250px, 41dvh, 470px);
+    --panel-closed: 56px;
+    grid-template-rows: minmax(0, 1fr) var(--panel);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .app { --panel-open: clamp(260px, 36vw, 330px); }
+}
+
+/* --- The play area: a linen mat on the table --- */
+
+.play {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-radius: clamp(14px, 2.2vw, 28px);
+  overflow: hidden;
+  background: #ded0b9;
+  box-shadow: 0 2px 4px #38413022, 0 18px 55px #46523b36;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.mat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stage {
+  position: absolute;
+  /* Child targets stay well inside the dashed line, away from the script panel. */
+  inset: calc(var(--mat-inset, 12px) + clamp(14px, 3vw, 30px));
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* --- The child's own buttons, large and calm --- */
+
+.child-button {
+  min-height: clamp(56px, 8vmin, 72px);
+  padding: 0 clamp(18px, 3vmin, 28px);
+  border: 1px solid #7a5d4138;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #4f3e2c;
+  background: linear-gradient(#f6ead3, #e8d4b2);
+  box-shadow: 0 1px 0 #fff7e6 inset, 0 3px 8px #5a432d2e;
+  font: 600 clamp(1rem, 2.6vmin, 1.2rem)/1 var(--ui);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.child-button:active { transform: translateY(1px); box-shadow: 0 1px 0 #fff7e6 inset, 0 1px 4px #5a432d2e; }
+.child-button:focus-visible { outline: 3px solid #5d715088; outline-offset: 3px; }
+
+.count-icon { display: inline-flex; gap: 5px; }
+.count-icon i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #c9a679;
+  box-shadow: 0 0 0 1px #8b67442e inset;
+}
+.count-icon i:nth-child(2) { background: #f4d488; box-shadow: 0 0 8px 2px #f6d68f; }
+
+/* --- Toys in a line (1.1) --- */
+
+.toy-line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 6vmin, 64px);
+}
+
+.toy-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(var(--toy, 120px) * 0.14);
+}
+
+.toy {
+  position: relative;
+  width: var(--toy, 120px);
+  height: var(--toy, 120px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 260ms ease, filter 400ms ease;
+}
+
+.toy.after-five { margin-left: calc(var(--toy, 120px) * 0.5); }
+.row-break { display: none; }
+.toy-row.two-rows { flex-wrap: wrap; row-gap: calc(var(--toy, 120px) * 0.16); max-width: calc(var(--toy, 120px) * 5.7); }
+.toy-row.two-rows .row-break { display: block; flex-basis: 100%; height: 0; }
+.toy-row.two-rows .after-five { margin-left: 0; }
+.toy svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.toy:focus-visible { outline: 3px solid #5d715088; outline-offset: 2px; border-radius: 12px; }
+
+.toy .glow-ring { opacity: 0; transition: opacity 380ms ease; }
+
+/* Counted by her tap: a warm pool of light under the toy that stays until Again. */
+.toy.counted .glow-ring { opacity: 0.85; }
+.toy.counted svg { filter: drop-shadow(0 0 7px #f7d58fb0); }
+.toy.hop { animation: hop 420ms ease-out; }
+
+@keyframes hop {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-9%); }
+  100% { transform: translateY(0); }
+}
+
+/* Count with me: the toy being counted lights brightly; ones already counted keep a gentle light. */
+.toy.lit .glow-ring { opacity: 0.6; }
+.toy.lit svg { filter: drop-shadow(0 0 6px #f7d58f99); }
+.toy.now { transform: translateY(-6%); }
+.toy.now .glow-ring { opacity: 1; }
+.toy.now svg { filter: drop-shadow(0 0 14px #f7d58f) brightness(1.07); }
+.counting .toy { cursor: default; }
+.counting .count-along { opacity: 0.55; }
+.all-lit .toy .glow-ring { opacity: 1; }
+.all-lit .toy svg { filter: drop-shadow(0 0 12px #f7d58fdd) brightness(1.05); }
+
+/* --- The child's button at the bottom of a scene, and the Check button (1.6) --- */
+
+.bottom-button { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; }
+.bottom-button:active { transform: translateX(-50%) translateY(1px); }
+.check-button { position: absolute; white-space: nowrap; }
+.check-icon {
+  width: 12px;
+  height: 21px;
+  margin: 0 4px 6px;
+  border: solid #6f8461;
+  border-width: 0 4px 4px 0;
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+
+/* --- Toys that move: a line, spread out, bunched up (1.2) --- */
+
+.toy-field .toy {
+  position: absolute;
+  transition: left 700ms ease, top 700ms ease, transform 260ms ease, filter 400ms ease;
+}
+.toy-field.placing .toy { transition: none; }
+
+/* --- Pieces she drags: blocks, dishes and cookies --- */
+
+.piece {
+  position: absolute;
+  touch-action: none;
+  transition: left 360ms ease, top 360ms ease, width 360ms ease, height 360ms ease,
+    opacity 420ms ease, transform 360ms ease, filter 300ms ease;
+}
+.piece.movable { cursor: grab; }
+.piece.dragging {
+  z-index: 5;
+  transition: none;
+  cursor: grabbing;
+  transform: scale(1.06);
+  filter: drop-shadow(0 10px 9px #5a432d55);
+}
+.piece svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.piece .glow-ring { display: none; }
+.block { background: url(maple-cube.png?v=1) center / contain no-repeat; filter: drop-shadow(0 2px 2px #5a432d40); }
+
+/* Counted or matched: the same warm light as the toys. */
+.piece.lit, .piece.matched { filter: drop-shadow(0 0 6px #f7d58f) drop-shadow(0 0 3px #f7d58f) brightness(1.04); }
+.piece.now { filter: drop-shadow(0 0 14px #f7d58f) drop-shadow(0 0 4px #f7d58f) brightness(1.08); transform: translateY(-5%); }
+.all-lit .piece.lit { filter: drop-shadow(0 0 12px #f7d58fdd) drop-shadow(0 0 4px #f7d58f) brightness(1.05); }
+
+/* A small linen mat (1.6, 1.10) and the walnut tray beside it. */
+.mini-mat {
+  position: absolute;
+  border-radius: 14px;
+  background: linear-gradient(#f3ead8, #e7d9bf);
+  box-shadow: 0 1px 3px #5a432d26, inset 0 0 0 1px #cdb995;
+  transition: box-shadow 420ms ease;
+}
+.mini-mat::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1.5px dashed #b39c7680;
+  border-radius: 9px;
+}
+.mini-mat.mine { background: linear-gradient(#ebe4d1, #dcd2b9); }
+.mini-mat.match { box-shadow: 0 0 0 3px #f1cd7e, 0 0 24px #f1cd7e99; }
+
+.block-tray, .cookie-tray {
+  position: absolute;
+  border-radius: 12px;
+  background: linear-gradient(#8a5e40, #5c3b27);
+  box-shadow: inset 0 2px 6px #2c1b1066, 0 2px 4px #5a432d44;
+}
+.cookie-tray, .dish-tray { background: linear-gradient(#d6bd95, #b8966a); box-shadow: inset 0 2px 6px #5a432d44, 0 2px 4px #5a432d33; }
+
+/* --- The tea party (1.7) and feeding the bear (1.8) --- */
+
+.tea-party .toy, .feed-bear .toy { position: absolute; }
+.tea-table, .bear-plate { position: absolute; pointer-events: none; }
+.tea-table svg, .bear-plate svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tea-table svg { filter: drop-shadow(0 5px 7px #5a432d38); }
+.bear-plate .glow-ring { display: none; }
+.cookie.eaten { opacity: 0; transform: scale(0.3) translateY(-80%); }
+.eater.munch { animation: munch 520ms ease-in-out infinite; }
+
+@keyframes munch {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03, 0.97) translateY(2%); }
+}
+
+/* --- Direction card for off-screen activities --- */
+
+.direction-card { display: grid; place-items: center; }
+
+.card {
+  width: min(100%, 460px);
+  padding: clamp(22px, 4vmin, 40px);
+  border-radius: 22px;
+  text-align: center;
+  background: #fbf6ec;
+  border: 1px solid #d9c8aa;
+  box-shadow: 0 2px 3px #5a432d1c, 0 16px 40px #5a432d26;
+}
+
+.card-icon svg { width: clamp(72px, 14vmin, 118px); height: auto; }
+.card-kicker { margin: 8px 0 2px; color: var(--sage); font: 600 0.82rem/1.3 var(--ui); letter-spacing: 0.06em; text-transform: uppercase; }
+.card-title { margin: 0 0 8px; font: 500 clamp(1.35rem, 3.4vmin, 1.8rem)/1.2 var(--read); }
+.card-purpose { margin: 0 0 14px; color: var(--ink-soft); font: italic 400 1.05rem/1.4 var(--read); }
+.card-note { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+
+/* --- The script panel --- */
+
+.panel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  box-shadow: 0 2px 3px #4a3b2518, 0 10px 30px #46523b26;
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 8px;
+  border-bottom: 1px solid var(--paper-edge);
+}
+
+.where { flex: 1; min-width: 0; }
+.where-number { margin: 0; color: var(--ink-soft); font: 600 0.75rem/1.2 var(--ui); letter-spacing: 0.04em; }
+.where-title {
+  margin: 1px 0 0;
+  font: 600 1rem/1.2 var(--ui);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 16px 14px;
+}
+
+.tags { margin: 0 0 4px; color: var(--ink-soft); font-size: 0.8rem; }
+.purpose { margin: 0 0 12px; font: italic 400 1.02rem/1.4 var(--read); color: #5b4b39; }
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+
+.step-button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  padding: 8px 10px 9px 8px;
+  border: 0;
+  border-left: 4px solid transparent;
+  border-radius: 10px;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  font-size: 0.97rem;
+  cursor: pointer;
+}
+
+.step-button[aria-current="step"] { background: var(--sage-soft); border-left-color: var(--sage); }
+.step.past .step-button { color: #8b8473; }
+.step.past .say { color: #8b7a66; }
+.step-number { color: var(--ink-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+.step-label { color: var(--sage); }
+
+/* Lines to say to her stand out, in a reading face. */
+.say { color: #4a3a2a; font: 500 1.08em/1.35 var(--read); }
+.answer { color: #7e7461; font-style: italic; white-space: nowrap; }
+.button-name {
+  padding: 0 5px;
+  border-radius: 6px;
+  background: #ece1cd;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.notes { margin-top: 12px; }
+.note { margin: 0 0 6px; padding: 8px 10px; border-radius: 10px; background: #f0e6d3; color: #5e5544; font-size: 0.9rem; }
+.note b { color: var(--walnut); }
+
+/* Adult controls stay in the panel, small and quiet. Done and the activity arrows sit at its far edge. */
+.panel-foot {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--paper-edge);
+  background: #f3eadb;
+}
+
+.adult-button {
+  min-height: 40px;
+  border: 1px solid #7a725e3b;
+  border-radius: 10px;
+  color: #514b3e;
+  background: #fbf6ec;
+  font: 600 0.88rem/1.1 var(--ui);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.adult-button:disabled { opacity: 0.42; cursor: default; }
+.adult-button:focus-visible { outline: 2px solid #515c45; outline-offset: 2px; }
+.text-button { padding: 0 12px; }
+.primary { color: #fff; background: var(--sage); border-color: #4b5d40; }
+.primary.finished { color: var(--sage); background: var(--sage-soft); border-color: #9aac8a; }
+.quiet { background: transparent; border-color: transparent; color: var(--ink-soft); }
+.quiet.suggested { color: #fff; background: var(--sage); border-color: #4b5d40; }
+.danger { color: #fff; background: #8f4a34; border-color: #733826; }
+
+.icon-button { width: 40px; flex: none; display: grid; place-items: center; padding: 0; }
+
+.menu-icon { display: grid; gap: 4px; }
+.menu-icon i { display: block; width: 18px; height: 2px; border-radius: 1px; background: currentColor; }
+
+.chevron {
+  width: 10px;
+  height: 10px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-2px, -2px);
+}
+
+@media (orientation: landscape) {
+  .chevron { transform: rotate(-45deg) translate(-1px, -1px); }
+  .app[data-panel="collapsed"] .chevron { transform: rotate(135deg) translate(-1px, -1px); }
+}
+
+@media (orientation: portrait) {
+  .app[data-panel="collapsed"] .chevron { transform: rotate(-135deg) translate(-2px, -2px); }
+}
+
+.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.tools:not(:has(> :not([hidden]))) { display: none; }
+.amounts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.amounts-label { color: var(--ink-soft); font-size: 0.82rem; font-weight: 600; min-width: 3.2em; white-space: nowrap; }
+.amount-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { width: 36px; min-height: 36px; padding: 0; font-variant-numeric: tabular-nums; }
+.chip.named { width: auto; padding: 0 11px; font-variant-numeric: normal; }
+.chip[aria-checked="true"] { color: #fff; background: #7b8b6c; border-color: #5d7150; }
+
+.round-controls, .step-controls, .activity-nav { display: flex; gap: 8px; }
+/* Activities with several adult buttons (3.6, 4.4) wrap them onto a second line. */
+.round-controls { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+.round-controls .adult-button { flex: none; }
+.step-controls #step-back { flex: none; }
+.step-controls #step-next { flex: 1; min-height: 44px; font-size: 0.98rem; }
+.activity-nav { justify-content: space-between; }
+.activity-nav .adult-button { min-height: 36px; font-weight: 500; }
+
+/* Collapsed: only the head stays, as a slim rail (landscape) or bar (portrait). */
+.app[data-panel="collapsed"] .panel-body,
+.app[data-panel="collapsed"] .panel-foot { display: none; }
+.app[data-panel="collapsed"] .panel-head { border-bottom: 0; }
+
+@media (orientation: landscape) {
+  .app[data-panel="collapsed"] .panel-head { flex-direction: column; padding: 10px 0; height: 100%; }
+  .app[data-panel="collapsed"] .where { flex: 1; display: flex; align-items: flex-start; justify-content: center; }
+  .app[data-panel="collapsed"] .where-title { display: none; }
+  .app[data-panel="collapsed"] .where-number { writing-mode: vertical-rl; margin-top: 8px; }
+  .app[data-panel="collapsed"] #collapse { order: -1; }
+}
+
+@media (orientation: portrait) {
+  .app[data-panel="collapsed"] .panel-head { height: 100%; }
+}
+
+/* --- Sound button, as in Block Tray --- */
+
+.speaker {
+  width: 13px;
+  height: 16px;
+  margin-right: 6px;
+  background: currentColor;
+  clip-path: polygon(0 32%, 32% 32%, 100% 0, 100% 100%, 32% 68%, 0 68%);
+}
+
+.sound { position: relative; }
+
+.sound-mark {
+  position: absolute;
+  left: 21px;
+  width: 6px;
+  height: 11px;
+  border-right: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.sound[aria-pressed="false"] .sound-mark {
+  width: 8px;
+  height: 1px;
+  border: 0;
+  border-radius: 0;
+  background: currentColor;
+  transform: rotate(-48deg) translateX(-2px);
+}
+
+/* --- The contents menu --- */
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  background: #2f2a2033;
+}
+
+.menu-sheet {
+  width: min(100%, 720px);
+  height: min(100%, 980px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: 0 20px 60px #2f2a2055;
+  overflow: hidden;
+}
+
+.menu-head, .menu-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f3eadb;
+}
+
+.menu-head { justify-content: space-between; border-bottom: 1px solid var(--paper-edge); }
+.menu-head h2 { margin: 0; font: 600 1.15rem/1.2 var(--ui); }
+.menu-foot { border-top: 1px solid var(--paper-edge); flex-wrap: wrap; }
+
+.menu-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 16px 18px; }
+.menu-chapter h3 { margin: 18px 0 6px; font: 600 0.95rem/1.3 var(--ui); color: var(--walnut); }
+.menu-rows { list-style: none; margin: 0; padding: 0; }
+
+.menu-row {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 4px;
+  border-radius: 10px;
+}
+
+.menu-row.current { background: var(--sage-soft); box-shadow: inset 4px 0 0 var(--sage); }
+
+.menu-open {
+  display: grid;
+  grid-template-columns: 2.6em 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px 8px 0;
+  border: 0;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.menu-number { color: var(--ink-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+.menu-tags { color: var(--ink-soft); font-size: 0.78rem; white-space: nowrap; }
+.menu-row.unbuilt .menu-open { cursor: default; color: #a59d8b; }
+.menu-row.unbuilt .menu-number { color: #b5ad9b; }
+
+.menu-mark {
+  justify-self: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1.5px solid #b9ae98;
+  border-radius: 50%;
+  background: #fbf6ec;
+}
+
+.menu-mark:disabled { cursor: default; }
+.menu-row.unbuilt .menu-mark { border-color: #ddd3c0; }
+.menu-row.done .menu-mark { border-color: var(--sage); background: var(--sage); cursor: pointer; position: relative; }
+.menu-row.done .menu-mark::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  width: 6px;
+  height: 11px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.menu-ready {
+  margin: 8px 0 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f0e6d3;
+  color: #5e5544;
+  font-size: 0.88rem;
+}
+
+.menu-ready b { color: var(--walnut); }
+.reset-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.reset-confirm p { margin: 0; flex-basis: 100%; font-size: 0.9rem; }
+
+.visually-hidden {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Phones --- */
+
+@media (orientation: portrait) and (max-width: 480px) {
+  .app { --panel-open: 46dvh; }
+}
+
+@media (max-width: 480px), (max-height: 480px) {
+  .adult-button { min-height: 36px; }
+  .chip { width: 32px; min-height: 32px; }
+  .chip.named { padding: 0 9px; }
+  /* The amount picker keeps to one row that scrolls sideways, for 1.5's places and 2.7's ten prices. */
+  .panel-foot { grid-template-columns: minmax(0, 1fr); }
+  .tools, .amounts { min-width: 0; }
+  .amounts { flex-wrap: nowrap; }
+  .amount-chips { flex-wrap: nowrap; overflow-x: auto; min-width: 0; scrollbar-width: none; }
+  .amount-chips .chip { flex: none; }
+  /* Adult buttons (Peek, Peek length, Again, Next round) keep to one row that scrolls sideways too. */
+  .round-controls { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; flex: 1 1 100%; }
+  .round-controls .adult-button { flex: none; }
+  .step-controls #step-next { min-height: 40px; }
+  .activity-nav .adult-button { min-height: 32px; }
+  .panel-body { padding: 8px 12px 10px; }
+  .step-button { font-size: 0.92rem; padding: 6px 8px 7px 6px; }
+  .panel-foot { padding: 8px 10px 10px; gap: 6px; }
+  .menu-tags { white-space: normal; }
+  .menu-open { grid-template-columns: 2.4em 1fr; }
+  .menu-tags { grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toy, .toy .glow-ring { transition: none; }
+  .toy.hop { animation: none; }
+  .toy.now { transform: none; }
+  .toy-field .toy, .piece { transition: none; }
+  .piece.now { transform: none; }
+  .eater.munch { animation: none; }
+}
+
+/* 1.5 Count Around the House: a drawn place, and the group she picks. */
+.around-house .room-frame { position: absolute; border-radius: 14px; overflow: hidden; box-shadow: 0 3px 10px rgba(90, 67, 45, 0.25); }
+.room-frame svg { display: block; width: 100%; height: 100%; }
+.room .hit { fill: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.room .item { transition: filter 300ms ease; }
+.room .item.picked { filter: drop-shadow(0 0 3px rgba(255, 250, 236, 0.95)) drop-shadow(0 0 2px rgba(247, 213, 143, 0.9)); }
+.room .item.lit { filter: drop-shadow(0 0 6px #f7d58f) drop-shadow(0 0 3px #f7d58f) brightness(1.08); }
+.room .item.now { filter: drop-shadow(0 0 10px #f7c96a) drop-shadow(0 0 4px #f7d58f) brightness(1.15); }
+
+/* --- Chapter 2 --- */
+
+.backdrop { position: absolute; pointer-events: none; }
+.backdrop svg { display: block; width: 100%; height: 100%; }
+.piece.away { display: none; }
+
+/* A touch that leaves no mark: a glow that fades (2.5, 2.6). */
+.piece.touched { filter: drop-shadow(0 0 12px #f7d58f) brightness(1.06); transition: filter 60ms ease; }
+.piece.fixed.touched { animation: glued 260ms ease; }
+@keyframes glued { 30% { transform: translateX(2px); } 65% { transform: translateX(-2px); } }
+.pile-tray { border-radius: 14px; }
+
+/* Dot pictures (2.6). */
+.picture-frame { position: absolute; }
+.picture-frame svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.picture-frame .item { cursor: pointer; transition: filter 600ms ease; }
+.picture-frame .item.touched { filter: drop-shadow(0 0 6px #f7d58f) brightness(1.12); transition: filter 60ms ease; }
+.picture-frame .item.lit { filter: drop-shadow(0 0 5px #f7d58f) brightness(1.08); }
+.picture-frame .item.now { filter: drop-shadow(0 0 10px #f7d58f) drop-shadow(0 0 4px #fff3cf) brightness(1.15); }
+.all-lit .picture-frame .item.lit { filter: drop-shadow(0 0 9px #f7d58f) brightness(1.1); }
+
+/* The toy shop (2.7). */
+.shop-toy { position: absolute; transition: left 600ms ease, top 600ms ease, transform 260ms ease, filter 400ms ease; }
+.shop-toy.wanted .glow-ring { opacity: 0.9; }
+.shop-toy.wanted svg { filter: drop-shadow(0 0 9px #f7d58f); }
+.shop-toy.bought { z-index: 3; }
+.shop-toy.bought .glow-ring { opacity: 0.6; }
+
+/* The treasure hunt (2.8). */
+.kitchen-counter { border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px #5a432d30; }
+.treasure-holder svg { overflow: visible; }
+
+/* --- Chapter 3: frames, the cover card, the blanket and hands --- */
+
+/* The book's frames: plain boxes on card, a row of five, or two rows with a thick line between them. */
+.frame {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: 1fr;
+  padding: calc(var(--cell, 80px) * 0.1);
+  border-radius: 8px;
+  background: linear-gradient(#fffdf7, #f4eee2);
+  box-shadow: 0 2px 6px #5a432d30, 0 0 0 1px #d8ccb6;
+  transition: box-shadow 420ms ease;
+}
+.frame .cell { border: 2px solid #5b4936; margin: -1px; }
+.frame-10 .cell:nth-child(-n+5) { border-bottom-width: 5px; }
+.frame.full { box-shadow: 0 0 0 3px #f1cd7e, 0 0 26px #f1cd7e99; }
+
+/* The cover card lifts up and away for a peek, and drops back over the frame. */
+.cover-card {
+  position: absolute;
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #fbf6ea, #ece2cd);
+  box-shadow: 0 4px 10px #5a432d40, inset 0 0 0 1px #d9ccb4;
+  cursor: pointer;
+  transition: transform 300ms ease, opacity 300ms ease;
+}
+.cover-card::after {
+  content: "";
+  position: absolute;
+  inset: 10%;
+  border-radius: 4px;
+  border: 2px dashed #d3c4a6;
+}
+.cover-card.lifted { transform: translateY(-34%) rotate(-4deg); opacity: 0; pointer-events: none; }
+
+/* 3.2: toys under the blanket are out of sight until it lifts, when it folds down in front of them. */
+.hide-toys .toy { position: absolute; transition: left 600ms ease, top 600ms ease, transform 260ms ease, opacity 300ms ease; }
+.hide-toys .toy.under { visibility: hidden; opacity: 0; transform: scale(0.85); }
+.blanket { position: absolute; z-index: 2; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 420ms ease; }
+.blanket svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.blanket.lifted { transform: translateY(58%) scaleY(0.45); transform-origin: bottom; }
+.hide-toys .toy:not(.under) { z-index: 3; }
+
+/* 3.8: two linen mats, and a hand that rests over each or lifts away above it. */
+.hand-mat { position: absolute; border-radius: 14px; background: #ece3d1; box-shadow: inset 0 0 0 2px #dccfb6, 0 2px 4px #5a432d22; }
+.hand { position: absolute; z-index: 3; padding: 0; border: 0; background: none; cursor: pointer;
+  transition: left 420ms ease, top 420ms ease, width 420ms ease, height 420ms ease, opacity 420ms ease; }
+.hand svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hand.lifted { z-index: 1; }
+.piece.held { visibility: hidden; opacity: 0; }
+
+/* --- Chapter 4: the coin she flips, tappable ten-frames --- */
+
+.coin-flip { position: absolute; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.coin-face { display: block; width: 100%; height: 100%; }
+.coin-face svg { display: block; width: 100%; height: 100%; }
+.coin-flip.spinning .coin-face { animation: coin-spin 900ms cubic-bezier(0.3, 0.1, 0.3, 1); }
+.coin-flip.landed .coin-face { animation: coin-land 320ms ease-out; }
+@keyframes coin-spin {
+  0% { transform: translateY(0) rotateX(0); }
+  45% { transform: translateY(-38%) rotateX(900deg); }
+  100% { transform: translateY(0) rotateX(1800deg); }
+}
+@keyframes coin-land { 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.frame.tappable { cursor: pointer; }
+.frame-hers { box-shadow: 0 2px 6px #5a432d30, 0 0 0 3px #a9b99a; }
+.frame-mine { box-shadow: 0 2px 6px #5a432d30, 0 0 0 3px #c9a679; }
+.frame-hers.full, .frame-mine.full { box-shadow: 0 0 0 3px #f1cd7e, 0 0 26px #f1cd7e99; }
+
+/* --- Chapter 5: number cards, snacks, stamps, the race board, stepping stones, card games --- */
+
+/* A number card: cream card stock with a big numeral, or its back, a sage weave. Sizes come from the card. */
+.num-card { position: absolute; container-type: inline-size; border-radius: 8%/5.7%; perspective: 600px; }
+.num-card .num-front, .num-card .num-back {
+  position: absolute; inset: 0; border-radius: inherit; backface-visibility: hidden;
+  transition: transform 360ms ease; box-shadow: 0 2px 5px #5a432d33, inset 0 0 0 1px #d6c9b0;
+}
+.num-card .num-front { display: grid; place-items: center; background: linear-gradient(160deg, #fffdf8, #f3ecdf); }
+.num-card .num-front b {
+  font: 700 58cqw/1 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: #3f3529;
+  font-variant-numeric: lining-nums; letter-spacing: -0.04em;
+}
+.num-card .num-back {
+  transform: rotateY(180deg);
+  background: repeating-linear-gradient(45deg, #8ea07e 0 6%, #9fb08f 6% 12%), #8ea07e;
+  box-shadow: 0 2px 5px #5a432d33, inset 0 0 0 4px #f6f0e3;
+}
+.num-card.face-down .num-front { transform: rotateY(180deg); }
+.num-card.face-down .num-back { transform: rotateY(0deg); }
+.num-card.tappable, .num-card.movable { cursor: pointer; }
+.num-card.lit .num-front, .num-card.now .num-front { box-shadow: 0 0 0 3px #f1cd7e, 0 0 18px #f1cd7e99; }
+
+/* 5.1, 5.2: tall cards with the numeral at the top and room for ten things below it. */
+.tall-card .num-front { place-items: start center; padding-top: 6%; }
+.tall-card .num-front b { font-size: 46cqw; }
+.tall-card.blank .num-front b { opacity: 0; }
+.tall-card.writing .num-front b { animation: write-in 600ms ease-out; }
+@keyframes write-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.stamp-cards .tall-card { cursor: pointer; }
+.card-thing { position: absolute; z-index: 2; cursor: pointer; transition: opacity 300ms ease, transform 300ms ease; }
+.card-thing svg, .piece.snack svg, .stamp-choice svg, .cubby-thing svg { display: block; width: 100%; height: 100%; }
+.card-thing.eaten { opacity: 0; transform: scale(0.4); }
+.card-thing.lit { filter: drop-shadow(0 0 6px #f1cd7e); }
+.snack-bowl svg { display: block; width: 100%; height: 100%; }
+.stamp-choice svg { position: absolute; inset: 12%; width: 76%; height: 76%; }
+.stamp-choice { position: absolute; padding: 0; border: 0; border-radius: 14px; background: #fbf6ec; box-shadow: 0 1px 3px #5a432d33; cursor: pointer; }
+.stamp-choice.chosen { box-shadow: 0 0 0 3px #7b8b6c, 0 1px 3px #5a432d33; }
+
+/* 5.3: the race path and wooden tokens. */
+.race-space {
+  position: absolute; display: grid; place-items: center; border-radius: 14%;
+  background: linear-gradient(160deg, #f7efdf, #e8dcc4); box-shadow: inset 0 0 0 2px #cdbd9e, 0 2px 4px #5a432d22;
+}
+.race-space b { font: 700 calc(var(--space) * 0.34)/1 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: #6b5a44; transform: translateY(26%); }
+.race-space[data-n="10"] { background: linear-gradient(160deg, #f8ecd0, #ecd8ab); }
+.token { z-index: 2; }
+.token svg { display: block; width: 100%; height: 100%; }
+.token.home { filter: drop-shadow(0 0 8px #f1cd7e); }
+
+/* 5.4, 5.5: stones across the stream, and the animal that hops. */
+.meadow { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; }
+.meadow svg { display: block; width: 100%; height: 100%; }
+.stone { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; transition: left 500ms ease, top 500ms ease; }
+.stone svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hopper { position: absolute; z-index: 3; pointer-events: none; transition: left 420ms cubic-bezier(0.3, 0, 0.4, 1), top 420ms cubic-bezier(0.3, 0, 0.4, 1); }
+.hopper svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hopper.jump svg { animation: hop 420ms ease-out; }
+@keyframes hop { 50% { transform: translateY(-40%); } }
+
+/* 5.6, 5.7: places in a row, the face-down pile. */
+.card-slot { position: absolute; border-radius: 8%/5.7%; border: 2px dashed #cdbd9e; background: #f6efe1; }
+.card-pile { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; }
+.card-pile .num-back { position: absolute; inset: 0; border-radius: 8%/5.7%; background: repeating-linear-gradient(45deg, #8ea07e 0 6%, #9fb08f 6% 12%); box-shadow: 0 2px 5px #5a432d33, inset 0 0 0 4px #f6f0e3; }
+.card-pile .num-back:nth-child(2) { transform: translate(3px, -3px); }
+.card-pile .num-back:nth-child(3) { transform: translate(6px, -6px); }
+.card-pile.empty { visibility: hidden; }
+
+/* 5.8: whose turn it is, and the pairs each player keeps. */
+.keep { position: absolute; border-radius: 16px; background: #efe6d4; box-shadow: inset 0 0 0 2px #dccfb6; transition: box-shadow 300ms ease; }
+.keep-hers.turn { box-shadow: inset 0 0 0 4px #a9b99a; }
+.keep-mine.turn { box-shadow: inset 0 0 0 4px #c9a679; }
+
+/* 5.9: my asking card stands up; my hand shakes for "Go fish". */
+.go-fish .num-card { transition: left 380ms ease, top 380ms ease, transform 300ms ease; }
+.go-fish .num-card.asking { transform: translateY(40%) scale(1.15); z-index: 3; }
+.go-fish.shake [data-zone="hand-mine"] { animation: shake 420ms ease; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.num-card.nudge { animation: shake 360ms ease; }
+.go-fish.fishing [data-zone="pond"] .num-back { box-shadow: 0 0 0 3px #f1cd7e, inset 0 0 0 4px #f6f0e3; }
+.go-fish-button { position: absolute; }
+.go-fish-button[hidden] { display: none; }
+
+/* 5.10: a wall of cubbies around the house. */
+.cubby-wall { position: absolute; border-radius: 12px; background: linear-gradient(#7a5536, #5d4029); box-shadow: 0 3px 8px #3b2a1c44; }
+.cubby { position: absolute; padding: 0; border: 0; border-radius: 6px; cursor: pointer;
+  background: linear-gradient(#e9dcc3, #f4ead8); box-shadow: inset 0 6px 10px #5a432d33; }
+.cubby svg { position: absolute; left: 30%; top: 15%; width: 40%; height: 70%; }
+.cubby-thing { position: absolute; z-index: 2; pointer-events: none; }
+.cubby-thing.lit { filter: drop-shadow(0 0 6px #f1cd7e); }
+
+/* Cards waiting in a pile let a tap through to the pile itself (5.6, 6.7, 6.8). */
+.num-card[data-zone="pile"], .num-card[data-zone^="pile-"] { pointer-events: none; }
+
+/* --- Chapters 6 and 7: animals and plates, ponds, bags, dice, card war, pennies, balloons --- */
+
+.animal { position: absolute; }
+.animal svg, .cookie-plate svg, .pond svg, .paper-bag svg, .wood-die svg, .fish-crate svg, .balloon svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cookie-plate, .pond, .paper-bag, .wood-die, .winnings { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; }
+.compare-cookies .piece.cookie { pointer-events: none; }
+.line-up-cookies .piece.cookie { transition-duration: 520ms; }
+.piece.fish { z-index: 2; }
+.fish-ponds .piece.fish.fixed, .pond-story .piece.fish { pointer-events: none; }
+.paper-bag:active { transform: scale(0.97); }
+.wood-die { transition: transform 120ms ease; }
+.wood-die.rolling { animation: roll 540ms ease; }
+@keyframes roll { 30% { transform: rotate(-14deg) translateY(-8%); } 70% { transform: rotate(10deg) translateY(-4%); } }
+.dice-war .frame[hidden] { display: none; }
+.winnings { border-radius: 12px; background: #efe6d4; box-shadow: inset 0 0 0 2px #dccfb6; }
+.card-war .num-card[data-zone^="won-"] { pointer-events: none; }
+.story-mat { position: absolute; border-radius: 16px; background: #ece3d1; box-shadow: inset 0 0 0 2px #dccfb6, 0 2px 4px #5a432d22;
+  background-image: linear-gradient(90deg, transparent calc(50% - 1px), #d6c8ad calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
+.coin-dish svg, .story-mat svg { display: block; width: 100%; height: 100%; }
+.piece.snack.eaten { opacity: 0; transform: scale(0.3); }
+.balloon { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; animation: sway 4.2s ease-in-out infinite;
+  transition: transform 320ms ease, opacity 320ms ease, left 400ms ease; transform-origin: 50% 100%; }
+@keyframes sway { 50% { translate: 0 -3%; rotate: 2deg; } }
+.balloon.popped { opacity: 0; transform: scale(0.2); pointer-events: none; }
+.balloon.lit, .balloon.now { filter: drop-shadow(0 0 10px #f7d58f); }
